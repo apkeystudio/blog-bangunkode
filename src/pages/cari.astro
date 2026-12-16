@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import NewsTopbar from '../components/news/NewsTopbar.astro';
+import SiteFooter from '../components/news/SiteFooter.astro';
+import NewsSearch from '../components/news/NewsSearch';
+import '../styles/news.css';
+
+const initialQuery = Astro.url.searchParams.get('q') ?? '';
+---
+
+<BaseLayout
+  title="Cari cerita — Ruang Cerita"
+  description="Cari artikel Ruang Cerita berdasarkan judul, kategori, tag, atau penulis."
+>
+  <div class="news-shell" id="top">
+    <NewsTopbar />
+    <Header />
+
+    <main>
+      <nav class="article-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span>Cari</span>
+      </nav>
+
+      <header class="search-head">
+        <span class="archive-kicker">Pencarian</span>
+        <h1>Cari cerita</h1>
+        <p>Telusuri semua artikel Ruang Cerita — dari gaya hidup sampai perjalanan.</p>
+      </header>
+
+      <NewsSearch client:load initialQuery={initialQuery} />
+    </main>
+
+    <SiteFooter />
+  </div>
+</BaseLayout>

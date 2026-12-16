@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import NewsTopbar from '../components/news/NewsTopbar.astro';
+import NewsTicker from '../components/news/NewsTicker.astro';
+import HeroSlider from '../components/news/HeroSlider.astro';
+import SectionHead from '../components/news/SectionHead.astro';
+import NewsCard from '../components/news/NewsCard.astro';
+import PickList from '../components/news/PickList.astro';
+import SiteFooter from '../components/news/SiteFooter.astro';
+import '../styles/news.css';
+import { coverImageUrl } from '../lib/image';
+import { getArticles, getHomeCategories } from '../lib/posts';
+
+const posts = await getArticles();
+const homeCategories = (await getHomeCategories(4)).filter((section) => section.posts.length > 0);
+
+const sliderPosts = posts.slice(0, 4);
+const sliderSlugs = new Set(sliderPosts.map((post) => post.slug));
+const picks = posts.filter((post) => !sliderSlugs.has(post.slug)).slice(0, 4);
+const editorPicks = picks.length > 0 ? picks : posts.slice(0, 4);
+
+const PAGE_SIZE = 10;
+const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+const rawPage = Number(Astro.url.searchParams.get('page') || '1');
+const currentPage = Number.isFinite(rawPage) ? Math.min(Math.max(1, Math.floor(rawPage)), totalPages) : 1;
+const latest = posts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+function pageHref(page: number): string {
+  const url = new URL(Astro.url);
+  if (page <= 1) url.searchParams.delete('page');
+  else url.searchParams.set('page', String(page));
+  const qs = url.search ? url.search : '';
+  return (page <= 1 ? '/' : '/' + qs) + '#terbaru';
+}
+---
+
+<BaseLayout
+  title="Ruang Cerita — Berita, gaya hidup, dan cerita yang sedang terjadi"
+  description="Portal Ruang Cerita: artikel terbaru, rekomendasi editor, dan kabar dari kategori gaya hidup, perjalanan, kreativitas, serta cerita."
+>
+  <NewsTopbar />
+
+  <div class="news-shell" id="top">
+    <Header />
+    {posts.length > 0 && <NewsTicker posts={posts} />}
+
+    <main>
+      <section class="lead" aria-label="Sorotan utama">
+        {sliderPosts.length > 0 ? (
+          <HeroSlider posts={sliderPosts} />
+        ) : (
+          <div class="lead-slider">
+            <div class="ad-empty">Belum ada artikel. Mulai menulis dari CMS.</div>
+          </div>
+        )}
+
+        <div class="lead-picks" id="rekomendasi">
+          <SectionHead kicker="Rekomendasi" title="Pilihan editor" />
+          {editorPicks.length > 0 ? (
+            <PickList posts={editorPicks} />
+          ) : (
+            <p class="ad-empty">Rekomendasi akan muncul setelah artikel diterbitkan.</p>
+          )}
+        </div>
+      </section>
+
+      <section class="latest" id="terbaru">
+        <SectionHead kicker="New Post" title="Baru terbit" href="#kategori" linkLabel="Jelajahi kategori" />
+        {latest.length > 0 ? (
+          <>
+            <div class="card-grid is-four">
+              {latest.map((post) => <NewsCard post={post} />)}
+            </div>
+            {totalPages > 1 && (
+              <nav class="news-pagination" aria-label="Paginasi artikel terbaru">
+                {currentPage > 1 ? (
+                  <a class="news-page-btn" href={pageHref(currentPage - 1)}>Sebelumnya</a>
+                ) : (
+                  <span class="news-page-btn is-disabled" aria-disabled="true">Sebelumnya</span>
+                )}
+                <span class="news-page-indicator">Halaman {currentPage} dari {totalPages}</span>
+                {currentPage < totalPages ? (
+                  <a class="news-page-btn" href={pageHref(currentPage + 1)}>Berikutnya</a>
+                ) : (
+                  <span class="news-page-btn is-disabled" aria-disabled="true">Berikutnya</span>
+                )}
+              </nav>
+            )}
+          </>
+        ) : (
+          <div class="ad-empty">
+            Belum ada artikel terbit. <a href="/admin">Tulis artikel pertama ↗</a>
+          </div>
+        )}
+      </section>
+
+      <div id="kategori">
+        {homeCategories.map((section, index) => (
+          <section class="cat-block" id={`kategori-${section.category.slug}`}>
+            <div class="cat-head">
+              <div class="cat-title">
+                <span class="cat-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h2>{section.category.name}</h2>
+                <span class="cat-count">{section.category.articleCount} artikel</span>
+              </div>
+              <a class="cat-link" href={`/kategori/${section.category.slug}`}>
+                Lihat semua <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class:list={['cat-grid', section.posts.length < 2 && 'is-single']}>
+              <NewsCard post={section.posts[0]} variant="lead" />
+              {section.posts.length > 1 && (
+                <div class="cat-side">
+                  {section.posts.slice(1, 4).map((post) => (
+                    <article class="cat-mini">
+                      <a href={`/artikel/${post.slug}`} tabindex="-1" aria-hidden="true">
+                        <img src={coverImageUrl(post.cover, 400)} alt="" loading="lazy" decoding="async" />
+                      </a>
+                      <div class="cat-mini-body">
+                        <h3><a href={`/artikel/${post.slug}`}>{post.title}</a></h3>
+                        <span class="mini-meta">{post.date} · {post.readTime}</span>
+                      </div>
+                    </article>
+                  ))}
+
+                  <div class="cat-brief">
+                    <span>{section.category.name}</span>
+                    <p>{section.category.desc || section.category.descSeo}</p>
+                    <a href={`/kategori/${section.category.slug}`}>
+                      Jelajahi kategori <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {homeCategories.length === 0 && (
+        <section class="cat-block">
+          <div class="ad-empty">
+            Belum ada kategori yang diaktifkan untuk beranda.
+            <a href="/admin">Aktifkan dari CMS ↗</a>
+          </div>
+        </section>
+      )}
+
+      <section class="newsletter" id="tentang">
+        <div class="newsletter-mark" aria-hidden="true">✳</div>
+        <div>
+          <span class="eyebrow">Newsletter mingguan</span>
+          <h2>Kabar baik, tiap minggu.</h2>
+          <p>Satu email berisi cerita pilihan dan kabar terbaru. Tanpa spam.</p>
+        </div>
+        <a class="newsletter-link" href="mailto:halo@ruangcerita.id?subject=Langganan%20Ruang%20Cerita">
+          Mulai berlangganan <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</BaseLayout>

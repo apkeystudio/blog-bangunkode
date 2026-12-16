@@ -1,0 +1,22 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { kicker, title, href, linkLabel = 'Lihat semua' } = Astro.props;
+---
+
+<header class="section-head">
+  <div class="section-heading">
+    <span class="section-kicker">{kicker}</span>
+    <h2>{title}</h2>
+  </div>
+  {href && (
+    <a class="section-link" href={href}>
+      {linkLabel} <span aria-hidden="true">→</span>
+    </a>
+  )}
+</header>

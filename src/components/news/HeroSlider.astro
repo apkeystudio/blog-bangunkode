@@ -1,0 +1,148 @@
+---
+import type { BlogPost } from '../../data/posts';
+import { coverImageUrl } from '../../lib/image';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+const total = String(posts.length).padStart(2, '0');
+---
+
+<section
+  class="lead-slider"
+  data-slider
+  aria-roledescription="carousel"
+  aria-label="Artikel pilihan"
+>
+  <div class="slider-viewport">
+    <div class="slider-track" data-track>
+      {posts.map((post, index) => (
+        <article
+          class:list={['slide', index === 0 && 'is-active']}
+          data-slide
+          aria-hidden={index === 0 ? 'false' : 'true'}
+        >
+          <a class="slide-media" href={`/artikel/${post.slug}`} aria-label={`${post.category}: ${post.title}`} tabindex={index === 0 ? 0 : -1}>
+            <img
+              src={coverImageUrl(post.cover, 1500)}
+              alt=""
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </a>
+          <div class="slide-overlay">
+            <div class="slide-top">
+              <a class="slide-cat" href={`/kategori/${post.categorySlug ?? ''}`}>{post.category}</a>
+              <span class="slide-index">{String(index + 1).padStart(2, '0')} / {total}</span>
+            </div>
+            <h2 class="slide-title">
+              <a href={`/artikel/${post.slug}`} tabindex={index === 0 ? 0 : -1}>{post.title}</a>
+            </h2>
+            <p class="slide-dek">{post.excerpt}</p>
+            <div class="slide-meta">
+              <span>{post.author}</span>
+              <i aria-hidden="true"></i>
+              <span>{post.date}</span>
+              <i aria-hidden="true"></i>
+              <span>{post.readTime}</span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  {posts.length > 1 && (
+    <>
+      <div class="slider-dots" data-dots>
+        {posts.map((post, index) => (
+          <button
+            type="button"
+            class:list={['slider-dot', index === 0 && 'is-active']}
+            data-dot={index}
+            aria-label={`Tampilkan artikel ${index + 1}: ${post.title}`}
+            aria-current={index === 0 ? 'true' : 'false'}
+          ></button>
+        ))}
+      </div>
+      <div class="slider-controls">
+        <span class="slider-counter" data-counter>01 / {total}</span>
+        <button type="button" class="slider-arrow" data-prev aria-label="Artikel sebelumnya">←</button>
+        <button type="button" class="slider-arrow" data-next aria-label="Artikel berikutnya">→</button>
+      </div>
+    </>
+  )}
+</section>
+
+<script>
+  document.querySelectorAll('[data-slider]').forEach((slider) => {
+    const track = slider.querySelector('[data-track]');
+    const slides = Array.from(slider.querySelectorAll('[data-slide]'));
+    const dots = Array.from(slider.querySelectorAll('[data-dot]'));
+    const counter = slider.querySelector('[data-counter]');
+    if (!track || slides.length < 2) return;
+
+    let index = 0;
+    let timer;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function restart() {
+      if (reduceMotion) return;
+      clearInterval(timer);
+      timer = setInterval(() => show(index + 1), 7000);
+    }
+
+    function show(next, userAction = false) {
+      index = (next + slides.length) % slides.length;
+      if (track instanceof HTMLElement) track.style.transform = `translateX(-${index * 100}%)`;
+
+      slides.forEach((slide, i) => {
+        slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+        slide.classList.toggle('is-active', i === index);
+        slide.querySelectorAll('a, button').forEach((element) => {
+          if (element instanceof HTMLElement) element.tabIndex = i === index ? 0 : -1;
+        });
+      });
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === index);
+        dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+      });
+
+      if (counter) {
+        counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      }
+      if (userAction) restart();
+    }
+
+    slider.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1, true));
+    slider.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1, true));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, true)));
+
+    slider.addEventListener('mouseenter', () => clearInterval(timer));
+    slider.addEventListener('mouseleave', restart);
+    slider.addEventListener('focusin', () => clearInterval(timer));
+    slider.addEventListener('focusout', restart);
+
+    slider.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(index - 1, true);
+      if (event.key === 'ArrowRight') show(index + 1, true);
+    });
+
+    let startX = null;
+    slider.addEventListener('pointerdown', (event) => {
+      startX = event.clientX;
+    });
+    slider.addEventListener('pointerup', (event) => {
+      if (startX === null) return;
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) > 45) show(index + (delta < 0 ? 1 : -1), true);
+      startX = null;
+    });
+
+    show(0);
+    restart();
+  });
+</script>

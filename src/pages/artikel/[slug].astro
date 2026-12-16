@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import NewsTopbar from '../../components/news/NewsTopbar.astro';
+import SiteFooter from '../../components/news/SiteFooter.astro';
+import SectionHead from '../../components/news/SectionHead.astro';
+import NewsCard from '../../components/news/NewsCard.astro';
+import PickList from '../../components/news/PickList.astro';
+import SidebarAds from '../../components/news/SidebarAds.astro';
+import CommentSection from '../../components/comments/CommentSection';
+import '../../styles/news.css';
+import { contentToHtml } from '../../lib/content';
+import { coverImageUrl } from '../../lib/image';
+import { getSidebarAds } from '../../lib/ads';
+import {
+  getArticle,
+  getCategories,
+  getRecommendedArticles,
+  getRelatedArticles,
+} from '../../lib/posts';
+
+const post = await getArticle(Astro.params.slug ?? '');
+
+if (!post) {
+  Astro.response.status = 404;
+}
+
+const related = post ? await getRelatedArticles(post.slug, post.categorySlug ?? '', 3) : [];
+const recommended = post
+  ? await getRecommendedArticles([post.slug, ...related.map((item) => item.slug)], 5)
+  : [];
+const [ads, categories] = post
+  ? await Promise.all([getSidebarAds(3), getCategories()])
+  : [[], []];
+
+const shareUrl = Astro.url.href;
+---
+
+<BaseLayout
+  title={post ? post.titleSeo || `${post.title} — Ruang Cerita` : 'Cerita tidak ditemukan — Ruang Cerita'}
+  description={post ? post.descSeo || post.excerpt : 'Artikel yang kamu cari tidak ditemukan.'}
+>
+  <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
+  <NewsTopbar />
+
+  {post ? (
+    <div class="news-shell" id="top">
+      <Header />
+
+      <main>
+        <nav class="article-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/kategori/${post.categorySlug ?? ''}`}>{post.category}</a>
+          <span aria-hidden="true">/</span>
+          <span>{post.title}</span>
+        </nav>
+
+        <div class="article-grid">
+          <article class="article-main" data-article-slug={post.slug}>
+            <a class="article-cat" href={`/kategori/${post.categorySlug ?? ''}`}>{post.category}</a>
+            <h1 class="article-title">{post.title}</h1>
+            <p class="article-dek">{post.excerpt}</p>
+
+            <div class="article-byline">
+              <span class="article-avatar" aria-hidden="true">{post.author.charAt(0)}</span>
+              <span><b>{post.author}</b></span>
+              <i aria-hidden="true"></i>
+              <span>{post.date}</span>
+              <i aria-hidden="true"></i>
+              <span>{post.readTime}</span>
+              <i aria-hidden="true"></i>
+              <span>
+                <span data-view-count>{(post.viewCount ?? 0).toLocaleString('id-ID')}</span> kali dilihat
+              </span>
+            </div>
+
+            <div class="article-cover">
+              <img src={coverImageUrl(post.cover, 1600)} alt={post.title} />
+            </div>
+            <span class="article-caption">Ilustrasi: Unsplash untuk Ruang Cerita</span>
+
+            <div class="article-body">
+              <div class="article-rich" set:html={contentToHtml(post.content)} />
+
+              {(post.tags?.length ?? 0) > 0 && (
+                <div class="article-tags">
+                  {post.tags?.map((tag) => (
+                    <span class="article-tag">#{tag}</span>
+                  ))}
+                </div>
+              )}
+
+              <div class="article-share">
+                <span>Bagikan</span>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`${post.title} — ${shareUrl}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >WhatsApp</a>
+                <a
+                  href={`https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >X</a>
+                <button type="button" data-copy-link>Salin tautan</button>
+              </div>
+
+              <div class="article-end" aria-hidden="true">✳</div>
+            </div>
+
+            <CommentSection slug={post.slug} client:visible />
+
+            {related.length > 0 && (
+              <section class="article-related">
+                <SectionHead
+                  kicker="Artikel serupa"
+                  title={`Lebih banyak dari ${post.category}`}
+                  href={`/kategori/${post.categorySlug ?? ''}`}
+                  linkLabel="Semua di kategori"
+                />
+                <div class="card-grid is-three">
+                  {related.map((item) => <NewsCard post={item} />)}
+                </div>
+              </section>
+            )}
+
+            <section class="article-reco">
+              <SectionHead kicker="Rekomendasi" title="Bacaan lain untukmu" />
+              {recommended.length > 0 ? (
+                <PickList posts={recommended} />
+              ) : (
+                <p class="ad-empty">Rekomendasi akan muncul seiring bertambahnya artikel.</p>
+              )}
+            </section>
+          </article>
+
+          <aside class="article-rail" aria-label="Sidebar artikel">
+            <SidebarAds ads={ads} />
+
+            <div class="rail-card">
+              <h2>Kategori</h2>
+              <ul class="rail-list">
+                {categories.map((category) => (
+                  <li>
+                    <a href={`/kategori/${category.slug}`}>
+                      {category.name}
+                      <span>{category.articleCount}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="rail-card is-dark">
+              <h2>Tentang Ruang Cerita</h2>
+              <p>
+                Portal independen untuk cerita, gaya hidup, dan perjalanan — dibaca pelan,
+                ditulis dengan niat.
+              </p>
+              <a class="rail-cta" href="/#tentang">Kenali kami <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
+  ) : (
+    <main class="not-found">
+      <span>404 · Halaman tidak ditemukan</span>
+      <h1>Ceritanya belum ada di sini.</h1>
+      <p>Mungkin terselip di halaman lain.</p>
+      <a href="/">Kembali ke beranda ↗</a>
+    </main>
+  )}
+
+  <script>
+    const progress = document.querySelector('[data-reading-progress]');
+    if (progress instanceof HTMLElement) {
+      const update = () => {
+        const root = document.documentElement;
+        const max = root.scrollHeight - root.clientHeight;
+        progress.style.width = `${max > 0 ? Math.min(100, (root.scrollTop / max) * 100) : 0}%`;
+      };
+      update();
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+    }
+
+    const copyButton = document.querySelector('[data-copy-link]');
+    copyButton?.addEventListener('click', async () => {
+      if (!(copyButton instanceof HTMLButtonElement)) return;
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyButton.textContent = 'Tautan tersalin ✓';
+        window.setTimeout(() => { copyButton.textContent = 'Salin tautan'; }, 2000);
+      } catch {
+        copyButton.textContent = 'Gagal menyalin';
+      }
+    });
+
+    const article = document.querySelector('[data-article-slug]');
+    const viewCountEl = document.querySelector('[data-view-count]');
+    if (article instanceof HTMLElement) {
+      const slug = article.dataset.articleSlug;
+      const key = slug ? `viewed:${slug}` : '';
+      const hasCounted = key ? sessionStorage.getItem(key) === '1' : true;
+      if (slug && !hasCounted) {
+        fetch(`/api/articles/${encodeURIComponent(slug)}/view.json`, { method: 'POST' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data.viewCount === 'number') {
+              sessionStorage.setItem(key, '1');
+              if (viewCountEl instanceof HTMLElement) {
+                viewCountEl.textContent = new Intl.NumberFormat('id-ID').format(data.viewCount);
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    }
+  </script>
+</BaseLayout>

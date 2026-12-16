@@ -1,0 +1,15 @@
+---
+import SiteNav from '../components/SiteNav';
+import { getMenu } from '../lib/menu';
+import '../styles/header.css';
+
+const menu = await getMenu();
+---
+
+<header class="site-header">
+  <a class="brand" href="/">
+    <span class="brand-mark">r.</span>
+    <span>ruang<span class="brand-light">cerita</span></span>
+  </a>
+  <SiteNav client:load items={menu} />
+</header>

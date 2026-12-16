@@ -1,0 +1,26 @@
+---
+const today = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Jakarta',
+}).format(new Date());
+---
+
+<div class="news-topbar">
+  <div class="news-topbar-inner">
+    <span class="topbar-date">
+      <i class="topbar-dot" aria-hidden="true"></i>
+      {today}
+    </span>
+    <span class="topbar-tagline">Berita, gaya hidup, dan cerita yang sedang terjadi</span>
+    <div class="topbar-right">
+      <form class="topbar-search" action="/cari" method="get" role="search">
+        <input type="search" name="q" aria-label="Cari cerita" placeholder="Cari cerita…" />
+        <button type="submit" aria-label="Cari">⌕</button>
+      </form>
+      <a class="topbar-link" href="/#rekomendasi">Rekomendasi editor <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</div>

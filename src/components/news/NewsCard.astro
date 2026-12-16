@@ -1,0 +1,29 @@
+---
+import type { BlogPost } from '../../data/posts';
+import { coverImageUrl } from '../../lib/image';
+
+interface Props {
+  post: BlogPost;
+  variant?: 'default' | 'lead';
+}
+
+const { post, variant = 'default' } = Astro.props;
+const width = variant === 'lead' ? 1400 : 800;
+---
+
+<article class:list={['news-card', variant === 'lead' && 'is-lead']}>
+  <a class="card-media" href={`/artikel/${post.slug}`} aria-label={`${post.category}: ${post.title}`}>
+    <img src={coverImageUrl(post.cover, width)} alt="" loading="lazy" />
+    <span class="card-cat">{post.category}</span>
+  </a>
+  <div class="card-body">
+    <div class="card-meta">
+      <span>{post.date}</span>
+      <i aria-hidden="true"></i>
+      <span>{post.readTime}</span>
+    </div>
+    <h3><a href={`/artikel/${post.slug}`}>{post.title}</a></h3>
+    <p>{post.excerpt}</p>
+    <span class="card-author">{post.author}</span>
+  </div>
+</article>

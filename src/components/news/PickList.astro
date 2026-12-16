@@ -1,0 +1,22 @@
+---
+import type { BlogPost } from '../../data/posts';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="pick-list">
+  {posts.map((post, index) => (
+    <li class="pick-item">
+      <span class="pick-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+      <div class="pick-copy">
+        <span class="pick-cat">{post.category}</span>
+        <h3 class="pick-title"><a href={`/artikel/${post.slug}`}>{post.title}</a></h3>
+        <span class="pick-meta">{post.date} · {post.readTime}</span>
+      </div>
+    </li>
+  ))}
+</ol>

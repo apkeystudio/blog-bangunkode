@@ -1,0 +1,34 @@
+---
+import type { BlogPost } from '../../data/posts';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+const items = posts.slice(0, 6);
+---
+
+<div class="news-ticker" aria-label="Berita terkini">
+  <span class="ticker-label"><i aria-hidden="true"></i>Terkini</span>
+  <div class="ticker-viewport">
+    <div class="ticker-track">
+      <span class="ticker-group">
+        {items.map((post) => (
+          <a class="ticker-item" href={`/artikel/${post.slug}`}>
+            <span>{post.category}</span>
+            {post.title}
+          </a>
+        ))}
+      </span>
+      <span class="ticker-group" aria-hidden="true">
+        {items.map((post) => (
+          <a class="ticker-item" href={`/artikel/${post.slug}`} tabindex="-1">
+            <span>{post.category}</span>
+            {post.title}
+          </a>
+        ))}
+      </span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+---
+import type { SidebarAdView } from '../../lib/ads';
+
+interface Props {
+  ads: SidebarAdView[];
+}
+
+const { ads } = Astro.props;
+---
+
+<aside class="ad-stack" aria-label="Iklan">
+  <div class="rail-head">
+    <span>IKLAN</span>
+    <h2>Dari mitra kami</h2>
+  </div>
+
+  {ads.length > 0 ? (
+    ads.map((ad) => (
+      <a
+        class="ad-card"
+        href={ad.url}
+        target={ad.url.startsWith('http') ? '_blank' : undefined}
+        rel="sponsored noopener noreferrer"
+      >
+        {ad.image && (
+          <span class="ad-media">
+            <img src={ad.image} alt="" loading="lazy" decoding="async" />
+          </span>
+        )}
+        <span class="ad-body">
+          <span class="ad-label">Iklan</span>
+          <span class="ad-title">{ad.title}</span>
+          {ad.description && <span class="ad-desc">{ad.description}</span>}
+          <span class="ad-cta">Kunjungi <span aria-hidden="true">↗</span></span>
+        </span>
+      </a>
+    ))
+  ) : (
+    <div class="ad-empty">
+      <span>◆</span>
+      <p>Ruang iklan tersedia. Hubungi redaksi untuk memasang banner di sini.</p>
+      <a href="mailto:halo@ruangcerita.id?subject=Iklan%20Ruang%20Cerita">Pasang iklan ↗</a>
+    </div>
+  )}
+</aside>

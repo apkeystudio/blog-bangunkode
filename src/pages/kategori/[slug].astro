@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import NewsTopbar from '../../components/news/NewsTopbar.astro';
+import SiteFooter from '../../components/news/SiteFooter.astro';
+import SectionHead from '../../components/news/SectionHead.astro';
+import NewsCard from '../../components/news/NewsCard.astro';
+import SidebarAds from '../../components/news/SidebarAds.astro';
+import '../../styles/news.css';
+import { getSidebarAds } from '../../lib/ads';
+import { getArticlesByCategory, getCategories, getCategory } from '../../lib/posts';
+
+const category = await getCategory(Astro.params.slug ?? '');
+
+if (!category) {
+  Astro.response.status = 404;
+}
+
+const PAGE_SIZE = 10;
+const allPosts = category ? await getArticlesByCategory(category.slug) : [];
+const totalPages = Math.max(1, Math.ceil(allPosts.length / PAGE_SIZE));
+const rawPage = Number(Astro.url.searchParams.get('page') || '1');
+const currentPage = Number.isFinite(rawPage) ? Math.min(Math.max(1, Math.floor(rawPage)), totalPages) : 1;
+const posts = allPosts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+const [ads, categories] = category
+  ? await Promise.all([getSidebarAds(3), getCategories()])
+  : [[], []];
+
+function pageHref(page: number): string {
+  const url = new URL(Astro.url);
+  if (page <= 1) url.searchParams.delete('page');
+  else url.searchParams.set('page', String(page));
+  return url.pathname + (url.search ? url.search : '');
+}
+---
+
+<BaseLayout
+  title={category ? category.titleSeo || `${category.name} — Ruang Cerita` : 'Kategori tidak ditemukan — Ruang Cerita'}
+  description={category ? category.descSeo || category.desc || `Kumpulan artikel kategori ${category.name}.` : 'Kategori yang kamu cari tidak ditemukan.'}
+>
+  <NewsTopbar />
+
+  {category ? (
+    <div class="news-shell" id="top">
+      <Header />
+
+      <main>
+        <nav class="article-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <span>{category.name}</span>
+        </nav>
+
+        <header class="archive-head">
+          <span class="archive-kicker">Kategori</span>
+          <h1>{category.name}</h1>
+          <p>{category.desc || category.descSeo}</p>
+          <span class="archive-count">{category.articleCount} artikel{totalPages > 1 ? ` · halaman ${currentPage} dari ${totalPages}` : ''}</span>
+        </header>
+
+        <div class="archive-grid">
+          <div class="archive-main">
+            {posts.length > 0 ? (
+              <>
+                <SectionHead kicker="Arsip" title={`Semua cerita di ${category.name}`} />
+                <div class="card-grid is-three">
+                  {posts.map((post) => <NewsCard post={post} />)}
+                </div>
+                {totalPages > 1 && (
+                  <nav class="news-pagination" aria-label="Paginasi kategori">
+                    {currentPage > 1 ? (
+                      <a class="news-page-btn" href={pageHref(currentPage - 1)}>Sebelumnya</a>
+                    ) : (
+                      <span class="news-page-btn is-disabled" aria-disabled="true">Sebelumnya</span>
+                    )}
+                    <span class="news-page-indicator">Halaman {currentPage} dari {totalPages}</span>
+                    {currentPage < totalPages ? (
+                      <a class="news-page-btn" href={pageHref(currentPage + 1)}>Berikutnya</a>
+                    ) : (
+                      <span class="news-page-btn is-disabled" aria-disabled="true">Berikutnya</span>
+                    )}
+                  </nav>
+                )}
+              </>
+            ) : (
+              <div class="archive-empty">
+                <span aria-hidden="true">✳</span>
+                <h2>Belum ada cerita di kategori ini.</h2>
+                <p>Cerita baru akan muncul di sini begitu diterbitkan.</p>
+                <a href="/#terbaru">Jelajahi artikel terbaru ↗</a>
+              </div>
+            )}
+          </div>
+
+          <aside class="article-rail" aria-label="Sidebar kategori">
+            <SidebarAds ads={ads} />
+
+            <div class="rail-card">
+              <h2>Kategori lain</h2>
+              <ul class="rail-list">
+                {categories
+                  .filter((item) => item.slug !== category.slug)
+                  .map((item) => (
+                    <li>
+                      <a href={`/kategori/${item.slug}`}>
+                        {item.name}
+                        <span>{item.articleCount}</span>
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+
+            <div class="rail-card is-dark">
+              <h2>Pasang iklan</h2>
+              <p>Banner sidebar dikelola dari CMS dan tampil di setiap halaman artikel.</p>
+              <a class="rail-cta" href="mailto:halo@ruangcerita.id?subject=Iklan%20Ruang%20Cerita">
+                Hubungi redaksi <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
+  ) : (
+    <main class="not-found">
+      <span>404 · Kategori tidak ditemukan</span>
+      <h1>Kategori ini belum ada.</h1>
+      <p>Mungkin namanya berubah atau sudah dihapus.</p>
+      <a href="/">Kembali ke beranda ↗</a>
+    </main>
+  )}
+</BaseLayout>

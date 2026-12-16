@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleType {
+  Admin
+  Member
+}
+
+enum MenuType {
+  Category
+  Link
+  Group
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  fullName  String   @map("full_name") @db.VarChar(120)
+  email     String   @unique @db.VarChar(160)
+  password  String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  roles    Role[]
+  articles Article[]
+
+  @@map("users")
+}
+
+model Role {
+  id        Int      @id @default(autoincrement())
+  role      RoleType @default(Member)
+  userUuid  String   @map("user_uuid")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userUuid], references: [uuid], onDelete: Cascade)
+
+  @@unique([userUuid, role])
+  @@index([role])
+  @@map("roles")
+}
+
+model Category {
+  id         Int      @id @default(autoincrement())
+  uuid       String   @unique @default(uuid())
+  name       String   @db.VarChar(80)
+  slug       String   @unique @db.VarChar(100)
+  desc       String?  @map("desc") @db.Text
+  titleSeo   String   @map("title_seo") @db.VarChar(160)
+  descSeo    String   @map("desc_seo") @db.VarChar(300)
+  showOnHome Boolean  @default(true) @map("show_on_home")
+  homeOrder  Int      @default(0) @map("home_order")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  articles Article[]
+  menuItems MenuData[]
+
+  @@map("categories")
+}
+
+model Article {
+  id           Int      @id @default(autoincrement())
+  userUuid     String   @map("user_uuid")
+  title        String   @db.VarChar(180)
+  categoryUuid String   @map("category_uuid")
+  content      String   @db.Text
+  imageSeo     String   @default("") @map("image_seo") @db.VarChar(500)
+  tags         String[] @default([])
+  slug         String   @unique @db.VarChar(190)
+  titleSeo     String   @map("title_seo") @db.VarChar(180)
+  descSeo      String   @map("desc_seo") @db.VarChar(300)
+  viewCount    Int      @default(0) @map("view_count")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User      @relation(fields: [userUuid], references: [uuid], onDelete: Restrict)
+  category Category  @relation(fields: [categoryUuid], references: [uuid], onDelete: Restrict)
+  comments Comment[]
+
+  @@index([categoryUuid])
+  @@index([userUuid])
+  @@index([createdAt(sort: Desc)])
+  @@map("articles")
+}
+
+model MenuData {
+  id           Int      @id @default(autoincrement())
+  uuid         String   @unique @default(uuid())
+  label        String   @db.VarChar(80)
+  type         MenuType @default(Group)
+  categoryUuid String?  @map("category_uuid")
+  url          String?  @db.VarChar(500)
+  parentUuid   String?  @map("parent_uuid")
+  position     Int      @default(0)
+  isMega       Boolean  @default(false) @map("is_mega")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category Category?  @relation(fields: [categoryUuid], references: [uuid], onDelete: Restrict)
+  parent   MenuData?  @relation("MenuChildren", fields: [parentUuid], references: [uuid], onDelete: Cascade)
+  children MenuData[] @relation("MenuChildren")
+
+  @@index([parentUuid])
+  @@index([position])
+  @@map("menu_data")
+}
+
+model SidebarAd {
+  id          Int      @id @default(autoincrement())
+  uuid        String   @unique @default(uuid())
+  title       String   @db.VarChar(120)
+  description String?  @db.VarChar(300)
+  image       String   @default("") @db.VarChar(500)
+  url         String   @db.VarChar(500)
+  isActive    Boolean  @default(true) @map("is_active")
+  position    Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([position])
+  @@map("sidebar_ads")
+}
+
+model Comment {
+  id          Int      @id @default(autoincrement())
+  uuid        String   @unique @default(uuid())
+  articleId   Int      @map("article_id")
+  parentId    Int?     @map("parent_id")
+  authorName  String   @map("author_name") @db.VarChar(80)
+  authorEmail String?  @map("author_email") @db.VarChar(160)
+  content     String   @db.Text
+  isVisible   Boolean  @default(true) @map("is_visible")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  article Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+
+  @@index([articleId, createdAt(sort: Asc)])
+  @@index([parentId])
+  @@map("comments")
+}
