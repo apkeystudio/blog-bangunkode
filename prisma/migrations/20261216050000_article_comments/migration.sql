@@ -1,4 +1,4 @@
-﻿-- CreateTable
+-- CreateTable
 CREATE TABLE "comments" (
     "id" SERIAL NOT NULL,
     "uuid" TEXT NOT NULL,

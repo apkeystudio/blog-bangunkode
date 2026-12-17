@@ -8,6 +8,7 @@ import NewsCard from '../../components/news/NewsCard.astro';
 import SidebarAds from '../../components/news/SidebarAds.astro';
 import '../../styles/news.css';
 import { getSidebarAds } from '../../lib/ads';
+import { coverImageUrl } from '../../lib/image';
 import { getArticlesByCategory, getCategories, getCategory } from '../../lib/posts';
 
 const category = await getCategory(Astro.params.slug ?? '');
@@ -37,11 +38,13 @@ function pageHref(page: number): string {
 <BaseLayout
   title={category ? category.titleSeo || `${category.name} — Ruang Cerita` : 'Kategori tidak ditemukan — Ruang Cerita'}
   description={category ? category.descSeo || category.desc || `Kumpulan artikel kategori ${category.name}.` : 'Kategori yang kamu cari tidak ditemukan.'}
+  image={allPosts[0] ? coverImageUrl(allPosts[0].cover, 1200) : undefined}
+  imageAlt={category ? `${category.name} — Ruang Cerita` : undefined}
 >
   <NewsTopbar />
 
   {category ? (
-    <div class="news-shell" id="top">
+    <div class="news-shell">
       <Header />
 
       <main>
@@ -87,7 +90,7 @@ function pageHref(page: number): string {
                 <span aria-hidden="true">✳</span>
                 <h2>Belum ada cerita di kategori ini.</h2>
                 <p>Cerita baru akan muncul di sini begitu diterbitkan.</p>
-                <a href="/#terbaru">Jelajahi artikel terbaru ↗</a>
+                <a href="/">Jelajahi artikel terbaru ↗</a>
               </div>
             )}
           </div>

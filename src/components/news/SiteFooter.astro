@@ -3,21 +3,33 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="footer-brand">
-    <a class="brand" href="/">
-      <span class="brand-mark">r.</span>
-      <span>ruang<span class="brand-light">cerita</span></span>
-    </a>
-    <p>Jurnal digital untuk hidup yang dijalani lebih sadar. Cerita, catatan perjalanan, dan ide sederhana.</p>
-  </div>
-  <nav class="footer-nav" aria-label="Navigasi footer">
-    <a href="/#terbaru">Terbaru</a>
-    <a href="/#rekomendasi">Rekomendasi</a>
-    <a href="/#kategori">Kategori</a>
-    <a href="/admin">Kelola konten</a>
-  </nav>
+  <a class="brand" href="/">
+    <span class="brand-mark">r.</span>
+    <span>ruang<span class="brand-light">cerita</span></span>
+  </a>
   <div class="footer-meta">
     <span>© {year} Ruang Cerita. Dibuat dengan rasa.</span>
-    <a href="#top">Kembali ke atas ↑</a>
   </div>
 </footer>
+
+<button type="button" class="back-to-top" aria-label="Kembali ke atas">
+  <span>Kembali ke atas</span>
+  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+    <path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</button>
+
+<script>
+  const backToTop = document.querySelector('.back-to-top');
+  if (backToTop) {
+    const toggleBackToTop = () => {
+      backToTop.classList.toggle('is-visible', window.scrollY > 240);
+    };
+    toggleBackToTop();
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    backToTop.addEventListener('click', () => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+</script>

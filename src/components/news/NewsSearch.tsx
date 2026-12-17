@@ -147,7 +147,7 @@ export default function NewsSearch({ initialQuery = '' }: Props) {
               <span aria-hidden="true">✳</span>
               <h2>Belum ada yang cocok.</h2>
               <p>Coba kata kunci lain, atau mulai dari artikel terbaru.</p>
-              <a href="/#terbaru">Lihat artikel terbaru ↗</a>
+              <a href="/">Lihat artikel terbaru ↗</a>
             </div>
           )}
         </>

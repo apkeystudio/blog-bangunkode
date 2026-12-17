@@ -1,13 +1,24 @@
 ---
+import { coverImageUrl } from '../lib/image';
+
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
 }
 
 const {
   title = 'Ruang Cerita — Berita, gaya hidup, dan cerita yang sedang terjadi',
   description = 'Portal Ruang Cerita: kabar terbaru, rekomendasi editor, dan cerita dari kategori gaya hidup, perjalanan, kreativitas, serta cerita.',
+  image,
+  imageAlt,
+  type = 'website',
 } = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
+const ogImage = image ?? coverImageUrl('photo-1470252649378-9c29740c9fa8', 1200);
 ---
 
 <!doctype html>
@@ -17,6 +28,21 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0d12" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:site_name" content="Ruang Cerita" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link

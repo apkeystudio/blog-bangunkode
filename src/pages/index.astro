@@ -31,17 +31,19 @@ function pageHref(page: number): string {
   if (page <= 1) url.searchParams.delete('page');
   else url.searchParams.set('page', String(page));
   const qs = url.search ? url.search : '';
-  return (page <= 1 ? '/' : '/' + qs) + '#terbaru';
+  return page <= 1 ? '/' : '/' + qs;
 }
 ---
 
 <BaseLayout
   title="Ruang Cerita — Berita, gaya hidup, dan cerita yang sedang terjadi"
   description="Portal Ruang Cerita: artikel terbaru, rekomendasi editor, dan kabar dari kategori gaya hidup, perjalanan, kreativitas, serta cerita."
+  image={posts[0] ? coverImageUrl(posts[0].cover, 1200) : undefined}
+  imageAlt={posts[0]?.title}
 >
   <NewsTopbar />
 
-  <div class="news-shell" id="top">
+  <div class="news-shell">
     <Header />
     {posts.length > 0 && <NewsTicker posts={posts} />}
 
@@ -55,7 +57,7 @@ function pageHref(page: number): string {
           </div>
         )}
 
-        <div class="lead-picks" id="rekomendasi">
+        <div class="lead-picks">
           <SectionHead kicker="Rekomendasi" title="Pilihan editor" />
           {editorPicks.length > 0 ? (
             <PickList posts={editorPicks} />
@@ -65,8 +67,8 @@ function pageHref(page: number): string {
         </div>
       </section>
 
-      <section class="latest" id="terbaru">
-        <SectionHead kicker="New Post" title="Baru terbit" href="#kategori" linkLabel="Jelajahi kategori" />
+      <section class="latest">
+        <SectionHead kicker="New Post" title="Baru terbit" />
         {latest.length > 0 ? (
           <>
             <div class="card-grid is-four">
@@ -95,7 +97,7 @@ function pageHref(page: number): string {
         )}
       </section>
 
-      <div id="kategori">
+      <div>
         {homeCategories.map((section, index) => (
           <section class="cat-block" id={`kategori-${section.category.slug}`}>
             <div class="cat-head">
@@ -147,18 +149,6 @@ function pageHref(page: number): string {
           </div>
         </section>
       )}
-
-      <section class="newsletter" id="tentang">
-        <div class="newsletter-mark" aria-hidden="true">✳</div>
-        <div>
-          <span class="eyebrow">Newsletter mingguan</span>
-          <h2>Kabar baik, tiap minggu.</h2>
-          <p>Satu email berisi cerita pilihan dan kabar terbaru. Tanpa spam.</p>
-        </div>
-        <a class="newsletter-link" href="mailto:halo@ruangcerita.id?subject=Langganan%20Ruang%20Cerita">
-          Mulai berlangganan <span aria-hidden="true">↗</span>
-        </a>
-      </section>
     </main>
 
     <SiteFooter />

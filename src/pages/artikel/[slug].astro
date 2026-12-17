@@ -39,12 +39,15 @@ const shareUrl = Astro.url.href;
 <BaseLayout
   title={post ? post.titleSeo || `${post.title} — Ruang Cerita` : 'Cerita tidak ditemukan — Ruang Cerita'}
   description={post ? post.descSeo || post.excerpt : 'Artikel yang kamu cari tidak ditemukan.'}
+  type="article"
+  image={post ? coverImageUrl(post.cover, 1200) : undefined}
+  imageAlt={post?.title}
 >
   <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
   <NewsTopbar />
 
   {post ? (
-    <div class="news-shell" id="top">
+    <div class="news-shell">
       <Header />
 
       <main>
@@ -60,7 +63,6 @@ const shareUrl = Astro.url.href;
           <article class="article-main" data-article-slug={post.slug}>
             <a class="article-cat" href={`/kategori/${post.categorySlug ?? ''}`}>{post.category}</a>
             <h1 class="article-title">{post.title}</h1>
-            <p class="article-dek">{post.excerpt}</p>
 
             <div class="article-byline">
               <span class="article-avatar" aria-hidden="true">{post.author.charAt(0)}</span>
@@ -158,7 +160,7 @@ const shareUrl = Astro.url.href;
                 Portal independen untuk cerita, gaya hidup, dan perjalanan — dibaca pelan,
                 ditulis dengan niat.
               </p>
-              <a class="rail-cta" href="/#tentang">Kenali kami <span aria-hidden="true">↗</span></a>
+              <a class="rail-cta" href="/">Kenali kami <span aria-hidden="true">↗</span></a>
             </div>
           </aside>
         </div>
